@@ -1,5 +1,5 @@
 # Imagem base extremamente leve baseada em Alpine Linux
-FROM python:3.9-alpine
+FROM python:3.11-slim
 # Otimizacoes de runtime do Python
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
