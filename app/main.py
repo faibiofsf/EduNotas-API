@@ -85,7 +85,7 @@ def lancar_nota(payload: LancarNotaDTO, x_api_key: str = Header(None)):
     return {
         "status": "SUCESSO",
         "id_gerado": "TX-2026-99",
-        "mensagem": f"Transacao '{payload.descricao}' registrada com sucesso!"
+        "mensagem": f"Nota {payload.nota} em '{payload.disciplina}' ({payload.sigla_avaliacao}) registrada para a matrícula {payload.matricula_aluno} com sucesso!" 
         }
 
 
