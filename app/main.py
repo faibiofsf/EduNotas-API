@@ -81,12 +81,7 @@ def lancar_nota(payload: LancarNotaDTO, x_api_key: str = Header(None)):
     }
 
     NOTAS_DB[id_registro] = novo_registro
-    #return novo_registro
-    return {
-        "status": "SUCESSO",
-        "id_gerado": "TX-2026-99",
-        "mensagem": f"Nota {payload.nota} em '{payload.disciplina}' ({payload.sigla_avaliacao}) registrada para a matrícula {payload.matricula_aluno} com sucesso!" 
-        }
+    return novo_registro
 
 
 @app.get(
