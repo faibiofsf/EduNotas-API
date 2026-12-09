@@ -1,4 +1,7 @@
+import os
 from fastapi import FastAPI, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 from typing import List, Optional
 from uuid import uuid4
 
@@ -15,6 +18,22 @@ app = FastAPI(
     version="1.0.0"
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"], # Em producao estrita, substitua pela URL do front-end
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization", "X-API-Key"],
+)
+
+# Variavel injetada pela nuvem (Render)
+CHAVE_MESTRA = os.getenv("API_KEY_SECRETA", "chave_local_dev_123")
+
+@app.get("/api/v1/health")
+def healthcheck():
+    return {"status": "ONLINE", "servico": "FastAPI Nuvem IFPA"}
+
+    
 # --- Base de Dados Simulada em Memória ---
 ALUNOS_DB = {
     "20262BCC0012": "Eliel Santos",
@@ -33,7 +52,7 @@ NOTAS_DB = {}
     summary="Lançar nota de avaliação",
     tags=["Notas"]
 )
-def lancar_nota(payload: LancarNotaDTO):
+def lancar_nota(payload: LancarNotaDTO, x_api_key: str = Header(None)):
     """
     Cadastra uma nova nota para o aluno e retorna o registro formatado.
     """
@@ -43,6 +62,12 @@ def lancar_nota(payload: LancarNotaDTO):
             detail=f"Matrícula '{payload.matricula_aluno}' não encontrada no cadastro acadêmico."
         )
 
+    # Validacao do cabecalho de seguranca
+    if not x_api_key or x_api_key != CHAVE_MESTRA:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Acesso Negado: Cabecalho 'X-API-Key' ausente ou invalido."
+            )
+    
     situacao = "APROVADO_PARCIAL" if payload.nota >= 7.0 else "EM_RECUPERACAO"
 
     id_registro = f"REG-{uuid4().hex[:6].upper()}"
@@ -56,7 +81,12 @@ def lancar_nota(payload: LancarNotaDTO):
     }
 
     NOTAS_DB[id_registro] = novo_registro
-    return novo_registro
+    #return novo_registro
+    return {
+        "status": "SUCESSO",
+        "id_gerado": "TX-2026-99",
+        "mensagem": f"Transacao '{payload.descricao}' registrada com sucesso!"
+        }
 
 
 @app.get(
