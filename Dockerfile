@@ -12,4 +12,4 @@ COPY . /app/
 # Porta padrao da aplicacao
 EXPOSE 5000
 # Execucao via servidor WSGI de producao (Gunicorn)
-CMD ["gunicorn", "-w", "2", "-b", "0.0.0.0:5000", "app:app"]
+CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-5000}"]
